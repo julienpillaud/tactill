@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/julienpillaud/tactill/compare/0.20.0...0.21.0) (2026-12-18)
+
+
+### Features
+
+* add delete articles ([#46](https://github.com/julienpillaud/tactill/issues/46)) ([4765763](https://github.com/julienpillaud/tactill/commit/4765763845b15ccca74d98f7e4d4352260ffc6d9))
+
 ## [0.20.0](https://github.com/julienpillaud/tactill/compare/0.19.0...0.20.0) (2026-10-25)
 
 
