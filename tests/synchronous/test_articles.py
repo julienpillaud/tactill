@@ -1,33 +1,109 @@
-import pytest
-
-from tactill import Article, TactillClient
-
-
-@pytest.mark.skip_on_ci
-def test_get_articles(client: TactillClient) -> None:
-    results = client.articles.get_all(limit=10000)
-
-    for result in results:
-        assert isinstance(result, Article)
-        assert result.deprecated is False
+from tactill import Article, ArticleCreate, ArticleUpdate, TactillClient
+from tactill.entities.response import TactillResponse
+from tests.server import FakeTactill
 
 
-@pytest.mark.skip_on_ci
-def test_get_article(client: TactillClient) -> None:
-    results = client.articles.get_all(limit=1)
-    article = results[0]
+def test_get_all(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+) -> None:
+    server.respond([article])
 
-    response = client.articles.get(article_id=article.id)
+    results = client.articles.get_all()
 
-    assert response.id == article.id
-    assert response.deprecated == article.deprecated
-    assert response.category_id == article.category_id
-    assert response.taxes == article.taxes
-    assert response.name == article.name
-    assert response.icon_text == article.icon_text
-    assert response.color == article.color
-    assert response.barcode == article.barcode
-    assert response.in_stock == article.in_stock
-    assert response.reference == article.reference
-    assert response.full_price == article.full_price
-    assert response.stock_quantity == article.stock_quantity
+    assert results == [article]
+
+
+def test_get_by_category(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+) -> None:
+    server.respond([article])
+
+    results = client.articles.get_by_category(category_id=article.category_id)
+
+    assert results == [article]
+
+
+def test_get_by_category_in_stock(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+) -> None:
+    out_of_stock = article.model_copy(
+        update={"id": "61b2c3d4e5f6a7b8c9d0e1f3", "stock_quantity": 0}
+    )
+    server.respond([article, out_of_stock])
+
+    results = client.articles.get_by_category(
+        category_id=article.category_id,
+        in_stock=True,
+    )
+
+    assert results == [article]
+
+
+def test_get(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+) -> None:
+    server.respond(article)
+
+    result = client.articles.get(article_id=article.id)
+
+    assert result == article
+
+
+def test_create(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+) -> None:
+    server.respond(article)
+    data = ArticleCreate(
+        category_id=article.category_id,
+        taxes=article.taxes,
+        name=article.name,
+        icon_text=article.icon_text,
+        color=article.color,
+        full_price=34.9,
+    )
+
+    result = client.articles.create(data=data)
+
+    assert result == article
+
+
+def test_update(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+    update_response: TactillResponse,
+) -> None:
+    server.respond(update_response)
+    data = ArticleUpdate(
+        category_id=article.category_id,
+        taxes=article.taxes,
+        color=article.color,
+        full_price=39.9,
+    )
+
+    result = client.articles.update(article_id=article.id, data=data)
+
+    assert result == update_response
+
+
+def test_delete(
+    server: FakeTactill,
+    client: TactillClient,
+    article: Article,
+    delete_response: TactillResponse,
+) -> None:
+    server.respond(delete_response)
+
+    result = client.articles.delete(article_id=article.id)
+
+    assert result == delete_response

@@ -81,3 +81,7 @@ class AsyncArticlesResource(ClientMixin):
             json=json,
         )
         return self._handle_validation(response, response_model=TactillResponse)
+
+    async def delete(self, article_id: TactillUUID) -> TactillResponse:
+        response = await self.client.request("DELETE", f"{self.base_url}/{article_id}")
+        return self._handle_validation(response, response_model=TactillResponse)

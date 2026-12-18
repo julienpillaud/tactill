@@ -1,43 +1,64 @@
 import pytest
 
-from tactill import (
-    AsyncTactillClient,
-    FilterEntity,
-    FilterOperator,
-)
-from tests.data import CATEGORIES
+from tactill import AsyncTactillClient, Category, CategoryCreate, CategoryUpdate
+from tactill.entities.response import TactillResponse
+from tests.server import FakeTactill
 
 
-@pytest.mark.skip_on_ci
 @pytest.mark.anyio
-async def test_get_categories(aclient: AsyncTactillClient) -> None:
-    results = await aclient.categories.get_all(
-        filters=[
-            FilterEntity(field="name", value=CATEGORIES, operator=FilterOperator.IN)
-        ]
+async def test_get_all(
+    server: FakeTactill,
+    aclient: AsyncTactillClient,
+    category: Category,
+) -> None:
+    server.respond([category])
+
+    results = await aclient.categories.get_all()
+
+    assert results == [category]
+
+
+@pytest.mark.anyio
+async def test_get(
+    server: FakeTactill,
+    aclient: AsyncTactillClient,
+    category: Category,
+) -> None:
+    server.respond(category)
+
+    result = await aclient.categories.get(category_id=category.id)
+
+    assert result == category
+
+
+@pytest.mark.anyio
+async def test_create(
+    server: FakeTactill,
+    aclient: AsyncTactillClient,
+    category: Category,
+) -> None:
+    server.respond(category)
+    data = CategoryCreate(
+        name=category.name,
+        icon_text=category.icon_text,
+        color=category.color,
     )
 
-    assert len(results) == len(CATEGORIES)
-    for result in results:
-        assert result.deprecated is False
-        assert result.name in CATEGORIES
+    result = await aclient.categories.create(data=data)
+
+    assert result == category
 
 
-@pytest.mark.skip_on_ci
 @pytest.mark.anyio
-async def test_get_category(aclient: AsyncTactillClient) -> None:
-    results = await aclient.categories.get_all(
-        limit=1,
-        filters=[
-            FilterEntity(field="name", value=CATEGORIES, operator=FilterOperator.IN)
-        ],
-    )
-    category = results[0]
+async def test_update(
+    server: FakeTactill,
+    aclient: AsyncTactillClient,
+    category: Category,
+    update_response: TactillResponse,
+) -> None:
+    server.respond(update_response)
+    data = CategoryUpdate(name="RHUM BLANC", color=category.color)
 
-    response = await aclient.categories.get(category_id=category.id)
+    result = await aclient.categories.update(category_id=category.id, data=data)
 
-    assert response.id == category.id
-    assert response.deprecated == category.deprecated
-    assert response.name == category.name
-    assert response.color == category.color
-    assert response.icon_text == category.icon_text
+    assert result == update_response

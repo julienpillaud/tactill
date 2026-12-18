@@ -4,16 +4,15 @@ name = "tactill"
 dynamic = ["version"]
 requires-python = ">=3.14"
 dependencies = [
-    "httpx2>=2.16",
+    "httpx2>=2.18",
     "pydantic>=2.14",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest==9.1.1",
-    "pydantic-settings==2.16.1",
-    "ruff==0.17.2",
-    "ty==0.0.91",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
 ]
 
 [tool.ruff]
@@ -43,12 +42,9 @@ output-format = "concise"
 [tool.ty.rules]
 missing-type-argument = "error"
 possibly-unresolved-reference = "warn"
-unsound-return-statement = "error"
+unsound-return = "error"
 
 [tool.pytest.ini_options]
-markers = [
-    "skip_on_ci",
-]
 log_cli = true
 log_cli_level = "INFO"
 log_cli_format = "%(asctime)s [%(levelname)8s] %(name)30s - %(message)s"
