@@ -1,26 +1,26 @@
-import pytest
-
-from tactill import TactillClient
-from tests.data import TAX_RATES
+from tactill import TactillClient, Tax
+from tests.server import FakeTactill
 
 
-@pytest.mark.skip_on_ci
-def test_get_taxes(client: TactillClient) -> None:
+def test_get_all(
+    server: FakeTactill,
+    client: TactillClient,
+    tax: Tax,
+) -> None:
+    server.respond([tax])
+
     results = client.taxes.get_all()
 
-    assert len(results) == len(TAX_RATES)
-    for result in results:
-        assert result.deprecated is False
-        assert result.rate in TAX_RATES
+    assert results == [tax]
 
 
-@pytest.mark.skip_on_ci
-def test_get_tax(client: TactillClient) -> None:
-    results = client.taxes.get_all()
-    tax = results[0]
+def test_get(
+    server: FakeTactill,
+    client: TactillClient,
+    tax: Tax,
+) -> None:
+    server.respond(tax)
 
-    response = client.taxes.get(tax_id=tax.id)
-    assert response.id == tax.id
-    assert response.deprecated == tax.deprecated
-    assert response.name == tax.name
-    assert response.rate == tax.rate
+    result = client.taxes.get(tax_id=tax.id)
+
+    assert result == tax

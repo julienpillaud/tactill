@@ -1,41 +1,58 @@
-import pytest
-
-from tactill import (
-    FilterEntity,
-    FilterOperator,
-    TactillClient,
-)
-from tests.data import CATEGORIES
+from tactill import Category, CategoryCreate, CategoryUpdate, TactillClient
+from tactill.entities.response import TactillResponse
+from tests.server import FakeTactill
 
 
-@pytest.mark.skip_on_ci
-def test_get_categories(client: TactillClient) -> None:
-    results = client.categories.get_all(
-        filters=[
-            FilterEntity(field="name", value=CATEGORIES, operator=FilterOperator.IN)
-        ]
+def test_get_all(
+    server: FakeTactill,
+    client: TactillClient,
+    category: Category,
+) -> None:
+    server.respond([category])
+
+    results = client.categories.get_all()
+
+    assert results == [category]
+
+
+def test_get(
+    server: FakeTactill,
+    client: TactillClient,
+    category: Category,
+) -> None:
+    server.respond(category)
+
+    result = client.categories.get(category_id=category.id)
+
+    assert result == category
+
+
+def test_create(
+    server: FakeTactill,
+    client: TactillClient,
+    category: Category,
+) -> None:
+    server.respond(category)
+    data = CategoryCreate(
+        name=category.name,
+        icon_text=category.icon_text,
+        color=category.color,
     )
 
-    assert len(results) == len(CATEGORIES)
-    for result in results:
-        assert result.deprecated is False
-        assert result.name in CATEGORIES
+    result = client.categories.create(data=data)
+
+    assert result == category
 
 
-@pytest.mark.skip_on_ci
-def test_get_category(client: TactillClient) -> None:
-    results = client.categories.get_all(
-        limit=1,
-        filters=[
-            FilterEntity(field="name", value=CATEGORIES, operator=FilterOperator.IN)
-        ],
-    )
-    category = results[0]
+def test_update(
+    server: FakeTactill,
+    client: TactillClient,
+    category: Category,
+    update_response: TactillResponse,
+) -> None:
+    server.respond(update_response)
+    data = CategoryUpdate(name="RHUM BLANC", color=category.color)
 
-    response = client.categories.get(category_id=category.id)
+    result = client.categories.update(category_id=category.id, data=data)
 
-    assert response.id == category.id
-    assert response.deprecated == category.deprecated
-    assert response.name == category.name
-    assert response.color == category.color
-    assert response.icon_text == category.icon_text
+    assert result == update_response
